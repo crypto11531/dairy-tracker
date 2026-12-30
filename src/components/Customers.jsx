@@ -20,7 +20,7 @@ export default function Customers() {
         >
           <div className="font-bold">{c.name}{c.archived && ' (archived)'}</div>
           <div className="text-sm text-slate-600 mt-1">
-            {PRODUCTS.map((p) => `${p.label} ${fmtINR(c.rates?.[p.key])}`).join(' · ')}
+            {PRODUCTS.filter((p) => !p.optional || c.rates?.[p.key] > 0).map((p) => `${p.label} ${fmtINR(c.rates?.[p.key])}`).join(' · ')}
           </div>
         </button>
       ))}
@@ -68,11 +68,14 @@ function CustomerSheet({ customer, onClose }) {
           <input className={inputCls} inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value.replace(/[^\d+ ]/g, ''))} />
         </Field>
         <div>
-          <div className="text-sm font-medium text-slate-600 mb-2">Rates (₹ per kg)</div>
+          <div className="text-sm font-medium text-slate-600 mb-2">Rates (₹ per unit)</div>
           <div className="space-y-3">
             {PRODUCTS.map((p) => (
               <div key={p.key} className="flex items-center gap-3">
-                <span className="flex-1 font-semibold">{p.label}</span>
+                <span className="flex-1">
+                  <span className="block font-semibold">{p.label} <span className="font-normal text-slate-500">/ {p.unit}</span></span>
+                  {p.optional && <span className="block text-xs text-slate-500">Leave 0 to hide for this hostel</span>}
+                </span>
                 <input
                   className={`${inputCls} w-32 text-right`}
                   inputMode="decimal"

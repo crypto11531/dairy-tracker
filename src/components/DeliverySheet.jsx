@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useData, useWho } from '../data';
-import { PRODUCTS, PEOPLE } from '../lib/constants';
+import { PRODUCTS, PEOPLE, productsFor } from '../lib/constants';
 import { calcAmount } from '../lib/calc';
 import { fmtINR, parseNum, todayStr, fmtQty, fmtDateLong } from '../lib/format';
 import { Button, Field, Segmented, Sheet, inputCls } from './ui';
@@ -18,6 +18,7 @@ export default function DeliverySheet({ customer, entry, onClose }) {
   );
   const [by, setBy] = useState(entry?.addedBy || who);
 
+  const shown = productsFor(rates, entry?.qty);
   const parsed = Object.fromEntries(PRODUCTS.map((p) => [p.key, parseNum(qty[p.key])]));
   const total = calcAmount(parsed, rates);
   const hasQty = PRODUCTS.some((p) => parsed[p.key] > 0);
@@ -63,7 +64,7 @@ export default function DeliverySheet({ customer, entry, onClose }) {
         )}
 
         <div className="space-y-3">
-          {PRODUCTS.map((p) => (
+          {shown.map((p) => (
             <div key={p.key} className="flex items-center gap-3">
               <div className="flex-1">
                 <div className="font-semibold">{p.label}</div>
@@ -77,7 +78,7 @@ export default function DeliverySheet({ customer, entry, onClose }) {
                 onChange={(e) => setQty({ ...qty, [p.key]: e.target.value.replace(/[^0-9.,]/g, '') })}
                 aria-label={`${p.label} quantity in ${p.unit}`}
               />
-              <span className="text-sm text-slate-500 w-6">{p.unit}</span>
+              <span className="text-sm text-slate-500 w-8">{p.unit}</span>
             </div>
           ))}
         </div>

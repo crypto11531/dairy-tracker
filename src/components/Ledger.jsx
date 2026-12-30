@@ -23,6 +23,7 @@ export default function Ledger() {
   const rows = sortEntries(
     entries.filter((e) => e.date.slice(0, 7) === month && (cid === 'all' || e.customerId === cid))
   );
+  const cols = PRODUCTS.filter((p) => !p.optional || rows.some((e) => Number(e.qty?.[p.key]) > 0));
   const totals = selected.reduce(
     (t, c) => {
       const s = monthStats(entries, c.id, month);
@@ -62,7 +63,7 @@ export default function Ledger() {
             <thead className="bg-slate-100 text-slate-600">
               <tr>
                 <th className="text-left p-2">Date</th>
-                {PRODUCTS.map((p) => <th key={p.key} className="p-2 text-right" title={p.label}>{p.short}</th>)}
+                {cols.map((p) => <th key={p.key} className="p-2 text-right" title={p.label}>{p.short}</th>)}
                 <th className="p-2 text-right">₹</th>
                 <th className="p-2 text-left">By</th>
               </tr>
@@ -81,13 +82,13 @@ export default function Ledger() {
                       {cid === 'all' && <div className="text-xs text-slate-500 max-w-24 truncate">{names[e.customerId]}</div>}
                     </td>
                     {pay ? (
-                      <td colSpan={PRODUCTS.length} className="p-2 text-center text-sky-800 font-medium">
+                      <td colSpan={cols.length} className="p-2 text-center text-sky-800 font-medium">
                         Payment · {e.mode}
                       </td>
                     ) : e.skipped ? (
-                      <td colSpan={PRODUCTS.length} className="p-2 text-center text-slate-400">No delivery</td>
+                      <td colSpan={cols.length} className="p-2 text-center text-slate-400">No delivery</td>
                     ) : (
-                      PRODUCTS.map((p) => (
+                      cols.map((p) => (
                         <td key={p.key} className="p-2 text-right tabular-nums">{fmtQty(e.qty?.[p.key]) || '–'}</td>
                       ))
                     )}
@@ -102,7 +103,7 @@ export default function Ledger() {
           </table>
         </div>
       )}
-      <p className="text-xs text-slate-500">Pan = Paneer, Dah = Dahi, Kho = Khoya, Sap = Sapreta Dahi (kg). Tap a row to edit or delete.</p>
+      <p className="text-xs text-slate-500">{cols.map((p) => `${p.short} = ${p.label} (${p.unit})`).join(', ')}. Tap a row to edit or delete.</p>
 
       {edit && edit.type === 'delivery' && (
         <DeliverySheet customer={customers.find((c) => c.id === edit.customerId) || { id: edit.customerId, name: 'Hostel', rates: edit.rates }} entry={edit} onClose={() => setEdit(null)} />
